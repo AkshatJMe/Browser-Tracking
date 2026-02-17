@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+            font-size: 1em;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255,255,255,0.15);
+            padding: 12px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .controls {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            flex: 1;
+        }
+
+        input, select, button {
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"], select {
+            min-width: 160px;
+            background: white;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        button.secondary:hover {
+            background: #e0e0e0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        button.danger {
+            background: #ff6b6b;
+        }
+
+        button.danger:hover {
+            background: #ff5252;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            margin: 0 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .status-page_view {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #1565c0;
+        }
+
+        .status-click {
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+            color: #6a1b9a;
+        }
+
+        .status-form_submit {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #2e7d32;
+        }
+
+        .status-form_field_focus {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            color: #ad1457;
+        }
+
+        .status-link_click {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #e65100;
+        }
+
+        .status-media_play,
+        .status-media_pause,
+        .status-media_complete {
+            background: linear-gradient(135deg, #ede7f6, #ddd6f3);
+            color: #4527a0;
+        }
+
+        .status-js_error,
+        .status-unhandled_rejection {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #b71c1c;
+            font-weight: 800;
+        }
+
+        .status-device_info,
+        .status-connection_info {
+            background: linear-gradient(135deg, #e0f2f1, #b2dfdb);
+            color: #00695c;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 20px;
+        }
+
+        .logs-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+
+        .logs-header {
+            background: linear-gradient(to bottom, #f8f9fa, #eff0f2);
+            padding: 18px 20px;
+            border-bottom: 2px solid #e0e0e0;
+            display: grid;
+            grid-template-columns: 150px 180px 120px 180px 140px 140px 80px;
+            gap: 18px;
+            font-weight: 700;
+            font-size: 0.95em;
+            color: #333;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logs-list {
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+            background: white;
+        }
+
+        .logs-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .logs-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .logs-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .logs-list::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        .log-entry {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: grid;
+            grid-template-columns: 150px 180px 120px 180px 140px 140px 80px;
+            gap: 18px;
+            align-items: center;
+            font-size: 0.95em;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background: white;
+            min-height: 70px;
+        }
+
+        .log-entry:hover {
+            background: #f8f9ff;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+            border-left: 3px solid #667eea;
+            padding-left: 17px;
+        }
+
+        .log-entry.error {
+            background: #fff8f8;
+        }
+
+        .log-entry.error:hover {
+            background: #ffe9e9;
+            border-left-color: #ff6b6b;
+        }
+
+        .timestamp {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #667eea;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 6px 10px;
+            background: #f0f1ff;
+            border-radius: 4px;
+        }
+
+        .user-id {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95em;
+            color: #667eea;
+            font-weight: 700;
+            word-break: break-all;
+            padding: 6px 10px;
+            background: #f0f1ff;
+            border-radius: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-details {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .event-type {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .event-context {
+            color: #555;
+            font-size: 0.95em;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .device-type {
+            font-size: 1.1em;
+            text-align: center;
+            color: #666;
+        }
+
+        .location {
+            font-size: 0.95em;
+            color: #555;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 1.3em;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .action-btn:hover {
+            color: white;
+            background: #667eea;
+            transform: scale(1.15);
+        }
+
+        .empty-state {
+            padding: 80px 20px;
+            text-align: center;
+            color: #999;
+            background: white;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #333;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-body {
+            margin-bottom: 25px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            margin-top: 25px;
+        }
+
+        .detail-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .detail-label {
+            font-weight: 700;
+            color: #667eea;
+            min-width: 140px;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: #555;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        .refresh-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 5px #4caf50;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%);
+            border-left: 4px solid #2196f3;
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #1976d2;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #999;
+            gap: 10px;
+            background: white;
+            min-height: 300px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #eee;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .logs-header,
+            .log-entry {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .log-entry {
+                min-height: auto;
+            }
+
+            .header-stats {
+                gap: 12px;
+            }
+
+            .stat-value {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>📊 Analytics Dashboard <span class="refresh-indicator"></span></h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalEvents">0</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="uniqueUsers">0</div>
+                    <div class="stat-label">Unique Users</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="uniqueSessions">0</div>
+                    <div class="stat-label">Sessions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="avgScroll">0%</div>
+                    <div class="stat-label">Avg Scroll</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="info-box">
+            💡 Real-time log view. Auto-refreshes every 5 seconds. Click any row for details.
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="filter-group">
+            <input type="text" id="searchUser" placeholder="Search user ID...">
+            <select id="filterEventType">
+                <option value="">All Event Types</option>
+                <option value="page_view">Page View</option>
+                <option value="click">Click</option>
+                <option value="form_submit">Form Submit</option>
+                <option value="link_click">Link Click</option>
+                <option value="js_error">JS Error</option>
+                <option value="media_play">Media Play</option>
+                <option value="device_info">Device Info</option>
+            </select>
+            <button onclick="applyFilters()" class="secondary">🔍 Filter</button>
+            <button onclick="clearFilters()" class="secondary">⟲ Clear</button>
+            <button onclick="exportCSV()" class="secondary">⬇️ Export CSV</button>
+            <button onclick="clearAllLogs()" class="danger">🗑️ Clear All</button>
+        </div>
+        <div style="margin-left: auto; color: #666; font-size: 0.9em;">
+            Last updated: <span id="lastUpdate">loading...</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="logs-container">
+            <div class="logs-header">
+                <div>Timestamp</div>
+                <div>User ID</div>
+                <div>Event</div>
+                <div>Details</div>
+                <div>Device</div>
+                <div>Location</div>
+                <div>Actions</div>
+            </div>
+            <div class="logs-list" id="logsList">
+                <div class="empty-state">
+                    <div class="spinner"></div>
+                    <p>Loading events...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">Event Details</div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allEvents = [];
+        let filteredEvents = [];
+        let autoRefreshInterval;
+
+        // Format timestamp
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+        }
+
+        // Load events
+        async function loadEvents() {
+            try {
+                const response = await fetch('http://localhost:3000/events?limit=1000');
+                const data = await response.json();
+                allEvents = (data.events || []).reverse(); // Show newest first
+                filteredEvents = [...allEvents];
+
+                updateStats();
+                renderLogs();
+                updateLastUpdate();
+            } catch (error) {
+                console.error('Error loading events:', error);
+                document.getElementById('logsList').innerHTML = `
+                    <div class="empty-state">
+                        <p>❌ Cannot connect to server</p>
+                        <p style="font-size: 0.85em; margin-top: 10px;">Make sure the analytics server is running on localhost:3000</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            const stats = {
+                totalEvents: allEvents.length,
+                uniqueUsers: new Set(allEvents.map(e => e.userId)).size,
+                uniqueSessions: new Set(allEvents.map(e => e.sessionId)).size,
+                avgScrollDepth: 0
+            };
+
+            const scrollEvents = allEvents.filter(e => e.scrollDepth !== null && e.scrollDepth !== undefined);
+            if (scrollEvents.length > 0) {
+                stats.avgScrollDepth = Math.round(
+                    scrollEvents.reduce((sum, e) => sum + e.scrollDepth, 0) / scrollEvents.length
+                );
+            }
+
+            document.getElementById('totalEvents').textContent = stats.totalEvents;
+            document.getElementById('uniqueUsers').textContent = stats.uniqueUsers;
+            document.getElementById('uniqueSessions').textContent = stats.uniqueSessions;
+            document.getElementById('avgScroll').textContent = stats.avgScrollDepth + '%';
+        }
+
+        // Update last update time
+        function updateLastUpdate() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const userFilter = document.getElementById('searchUser').value.toLowerCase();
+            const typeFilter = document.getElementById('filterEventType').value;
+
+            filteredEvents = allEvents.filter(event => {
+                const matchesUser = !userFilter || event.userId.toLowerCase().includes(userFilter);
+                const matchesType = !typeFilter || event.eventType === typeFilter;
+                return matchesUser && matchesType;
+            });
+
+            renderLogs();
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('searchUser').value = '';
+            document.getElementById('filterEventType').value = '';
+            filteredEvents = [...allEvents];
+            renderLogs();
+        }
+
+        // Render logs table
+        function renderLogs() {
+            const logsList = document.getElementById('logsList');
+
+            if (filteredEvents.length === 0) {
+                logsList.innerHTML = `
+                    <div class="empty-state">
+                        <p>📭 No events found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            logsList.innerHTML = filteredEvents.map((event, idx) => {
+                const isError = event.eventType.includes('error') || event.eventType.includes('rejection');
+                const detailsText = getEventDetails(event);
+                const deviceType = getDeviceType(event);
+                const location = getLocation(event);
+                const timestamp = formatTime(event.timestamp);
+                const userId = event.userId.substring(0, 12) + '...';
+                const eventDataJson = JSON.stringify(event).replace(/"/g, '&quot;');
+
+                return `
+                    <div class="log-entry ${isError ? 'error' : ''}" onclick="showDetailModal(${eventDataJson})">
+                        <div class="timestamp" title="${timestamp}">${timestamp}</div>
+                        <div class="user-id" title="${event.userId}">${userId}</div>
+                        <div class="event-type">
+                            <span class="status-badge status-${event.eventType.replace(/_/g, '_')}">${event.eventType}</span>
+                        </div>
+                        <div class="event-context" title="${detailsText}">${detailsText}</div>
+                        <div class="device-type">${deviceType}</div>
+                        <div class="location" title="${location}">${location}</div>
+                        <div class="actions" onclick="event.stopPropagation()">
+                            <button class="action-btn" data-event-id="${event.eventId}" onclick="handleCopyClick('${event.eventId}')" title="Copy Event JSON">📋</button>
+                            <button class="action-btn" onclick="showDetailModal(${eventDataJson})" title="View Full Details">👁️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Handle copy click
+        function handleCopyClick(eventId) {
+            const eventToCopy = allEvents.find(e => e.eventId === eventId);
+            if (eventToCopy) {
+                copyToClipboard(eventToCopy, eventId);
+            }
+        }
+
+        // Get event details text
+        function getEventDetails(event) {
+            const details = {
+                page_view: () => event.title ? `"${event.title}"` : 'Page loaded',
+                click: () => event.text ? `${event.tagName} "${event.text}"` : `${event.tagName}`,
+                link_click: () => event.text ? `"${event.text}"` : 'Link clicked',
+                form_submit: () => `${event.fieldCount} fields`,
+                form_field_focus: () => event.fieldName || 'Field focused',
+                time_spent_on_page: () => `${event.timeOnPage}s`,
+                scroll: () => `${event.scrollDepth}% depth`,
+                'media_play': () => event.mediaType || 'Media',
+                'media_complete': () => `${event.duration}s`,
+                'js_error': () => (event.message || '').substring(0, 40),
+                'search': () => `"${event.query}"`,
+                'connection_info': () => event.effectiveType || 'Unknown',
+                'device_info': () => event.timezone || 'Device info'
+            };
+
+            const fn = details[event.eventType];
+            return fn ? fn() : event.eventType;
+        }
+
+        // Get device type
+        function getDeviceType(event) {
+            if (event.deviceMemory) {
+                return event.maxTouchPoints > 0 ? '📱' : '🖥️';
+            }
+            return '—';
+        }
+
+        // Get location
+        function getLocation(event) {
+            if (event.pageURL) {
+                try {
+                    const url = new URL(event.pageURL);
+                    return url.pathname || event.pageURL;
+                } catch (e) {
+                    return event.pageURL.substring(0, 30);
+                }
+            }
+            return event.domain || '—';
+        }
+
+        // Show detail modal
+        function showDetailModal(event) {
+            const html = Object.entries(event)
+                .filter(([key]) => !key.startsWith('_'))
+                .map(([key, value]) => {
+                    let displayValue = value;
+                    if (typeof value === 'object') {
+                        displayValue = JSON.stringify(value, null, 2);
+                    } else if (typeof value === 'string' && value.length > 100) {
+                        displayValue = value.substring(0, 100) + '...';
+                    }
+                    return `
+                        <div class="detail-row">
+                            <div class="detail-label">${key}:</div>
+                            <div class="detail-value">${displayValue}</div>
+                        </div>
+                    `;
+                })
+                .join('');
+
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('detailModal').classList.add('open');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('open');
+        }
+
+        // Copy to clipboard - fixed version
+        function copyToClipboard(eventObj, eventId) {
+            try {
+                let jsonData;
+                if (typeof eventObj === 'string') {
+                    // If called with just ID, find the event
+                    jsonData = JSON.stringify(allEvents.find(e => e.eventId === eventId), null, 2);
+                } else {
+                    // Use the event object passed
+                    jsonData = JSON.stringify(eventObj, null, 2);
+                }
+                
+                navigator.clipboard.writeText(jsonData)
+                    .then(() => {
+                        alert('✓ Event data copied to clipboard');
+                    })
+                    .catch(() => {
+                        // Fallback for older browsers
+                        const textarea = document.createElement('textarea');
+                        textarea.value = jsonData;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        alert('✓ Event data copied to clipboard');
+                    });
+            } catch (error) {
+                alert('✗ Failed to copy: ' + error.message);
+            }
+        }
+
+        // Export as CSV
+        function exportCSV() {
+            if (filteredEvents.length === 0) {
+                alert('No events to export');
+                return;
+            }
+
+            const headers = ['Timestamp', 'User ID', 'Event Type', 'Page URL', 'Details', 'IP Address'];
+            const rows = filteredEvents.map(e => [
+                e.timestamp,
+                e.userId,
+                e.eventType,
+                e.pageURL || '',
+                getEventDetails(e),
+                e.ipAddress || ''
+            ]);
+
+            const csv = [headers, ...rows]
+                .map(row => row.map(cell => 
+                    typeof cell === 'string' && (cell.includes(',') || cell.includes('"')) 
+                        ? `"${cell.replace(/"/g, '""')}"` 
+                        : cell
+                ).join(','))
+                .join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `analytics-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Clear all logs (warning)
+        function clearAllLogs() {
+            if (confirm('⚠️ Are you sure? This will delete ALL events from the server. This cannot be undone.')) {
+                if (confirm('This will permanently delete all tracked data. Type YES in the next prompt to confirm.')) {
+                    // We would need a DELETE endpoint for this
+                    alert('To delete logs, manually remove/edit: server/logs/events.json');
+                }
+            }
+        }
+
+        // Modal close on outside click
+        document.getElementById('detailModal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') {
+                closeModal();
+            }
+        });
+
+        // Initialize
+        loadEvents();
+        autoRefreshInterval = setInterval(loadEvents, 5000);
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+        });
+    </script>
+</body>
+</html>

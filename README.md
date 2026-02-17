@@ -605,4 +605,3 @@ For issues, questions, or improvements:
 ---
 
 **Built with ❤️ for privacy-conscious developers**
-# Browser-Tracking

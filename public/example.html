@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Tracker Example</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding-bottom: 40px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .consent-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .consent-box p {
+            margin-bottom: 15px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .demo-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .demo-content h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .demo-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .demo-content li {
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+        }
+
+        .demo-content li:before {
+            content: "→";
+            margin-right: 10px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .demo-content li:last-child {
+            border-bottom: none;
+        }
+
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card-value {
+            color: #667eea;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin: 15px 0;
+            line-height: 1.4;
+        }
+
+        .code-block .keyword {
+            color: #ff79c6;
+        }
+
+        .code-block .string {
+            color: #f1fa8c;
+        }
+
+        .code-block .function {
+            color: #8be9fd;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            color: #856404;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            color: #155724;
+        }
+
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        small {
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Custom Web Analytics Tracker</h1>
+
+        <!-- Tracking Configuration -->
+        <div class="section">
+            <h2>Configuration</h2>
+            <p>The tracker is configured to send events to your analytics server:</p>
+            <div class="code-block">
+<span class="function">window.analyticsConfig</span> <span class="keyword">=</span> {
+  <span class="string">trackingURL</span>: <span class="string">'http://localhost:3000/track'</span>,
+  <span class="string">batchInterval</span>: <span class="string">5000</span>,  <span class="comment">// 5 seconds</span>
+  <span class="string">enableDebug</span>: <span class="keyword">true</span>
+};
+            </div>
+            <p><small>💡 Tip: Open your browser console to see debug messages</small></p>
+        </div>
+
+        <!-- Consent Management -->
+        <div class="section">
+            <h2>Consent Management</h2>
+            
+            <div id="consentStatus" class="status inactive">
+                🔴 Tracking Disabled - No User Consent
+            </div>
+
+            <div class="consent-box">
+                <p>
+                    This demo demonstrates GDPR-compliant tracking. The tracker will not function 
+                    until the user explicitly consents. Click below to enable tracking.
+                </p>
+                <div class="controls">
+                    <button class="btn-primary" onclick="enableTracking()">✓ Grant Consent & Enable Tracking</button>
+                    <button class="btn-secondary" onclick="disableTracking()">✕ Revoke Consent & Disable Tracking</button>
+                </div>
+            </div>
+
+            <div class="code-block">
+<span class="comment">// Set consent</span>
+<span class="function">window.Analytics.setConsent</span>(<span class="keyword">true</span>);
+
+<span class="comment">// Check consent</span>
+<span class="keyword">const</span> hasConsent <span class="keyword">=</span> <span class="function">window.Analytics.getConsent</span>();
+            </div>
+        </div>
+
+        <!-- Tracking Features -->
+        <div class="section">
+            <h2>Automatic Tracking Features</h2>
+            <div class="demo-content">
+                <h3>The tracker automatically monitors:</h3>
+                <ul>
+                    <li><strong>Page Views:</strong> Triggered when page loads</li>
+                    <li><strong>Time on Page:</strong> Measured on page unload or tab close</li>
+                    <li><strong>Scroll Depth:</strong> Maximum percentage of page scrolled</li>
+                    <li><strong>Clicks:</strong> Tracked on buttons, links, and form submissions</li>
+                    <li><strong>Session Tracking:</strong> Persistent across multiple pages (30 min timeout)</li>
+                    <li><strong>Device Info:</strong> Screen resolution, language, timezone, dark mode</li>
+                    <li><strong>Form Interactions:</strong> Submissions, field focus, input values</li>
+                    <li><strong>Link Clicks:</strong> External/internal links, email, phone</li>
+                    <li><strong>Video/Audio Playback:</strong> Play, pause, complete events</li>
+                    <li><strong>Network & Connection:</strong> Connection type, speed, offline/online</li>
+                    <li><strong>Engagement:</strong> Text copies, double-clicks, right-clicks</li>
+                    <li><strong>Performance Metrics:</strong> Page load time, DOM ready time</li>
+                    <li><strong>Error Tracking:</strong> JavaScript errors and unhandled rejections</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Test Interactive Features -->
+        <div class="section">
+            <h2>Test Tracking Interactively</h2>
+            
+            <h3 style="margin-top: 20px; margin-bottom: 10px;">📝 Form Testing</h3>
+            <form id="testForm" style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <div style="margin-bottom: 10px;">
+                    <label>Name (will track focus & input):</label><br>
+                    <input type="text" name="testName" placeholder="Type something" style="padding: 8px; width: 100%; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Search:</label><br>
+                    <input type="search" placeholder="Try searching..." style="padding: 8px; width: 100%; margin-top: 5px;">
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 10px;">📨 Submit Form (will track)</button>
+            </form>
+
+            <h3 style="margin-top: 20px; margin-bottom: 10px;">🔗 Link Testing</h3>
+            <div class="controls" style="gap: 8px;">
+                <a href="https://example.com" target="_blank" class="btn-secondary">📤 External Link</a>
+                <a href="#" class="btn-secondary">🔗 Internal Link</a>
+                <a href="mailto:test@example.com" class="btn-secondary">✉️ Email Link</a>
+                <a href="tel:+1234567890" class="btn-secondary">☎️ Phone Link</a>
+            </div>
+
+            <h3 style="margin-top: 20px; margin-bottom: 10px;">🎬 Media Testing</h3>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                <p><em>Video tracking (play, pause, complete):</em></p>
+                <video id="testVideo" width="100%" height="200" controls style="background: #000; border-radius: 5px; margin-top: 10px;">
+                    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+
+            <h3 style="margin-bottom: 10px;">✏️ Text & Engagement</h3>
+            <div class="controls">
+                <button class="btn-secondary" onclick="testTextCopy()">📋 Try to Copy This Text</button>
+                <button class="btn-secondary" ondblclick="alert('Double-click tracked! Check console')">👆 Double-Click Me</button>
+                <button class="btn-secondary" oncontextmenu="return true">📌 Right-Click Me</button>
+            </div>
+
+            <h3 style="margin-top: 20px; margin-bottom: 10px;">🖥️ Device & Performance Info</h3>
+            <div class="controls">
+                <button class="btn-secondary" onclick="showDeviceInfo()">📱 Show Device Info</button>
+                <button class="btn-secondary" onclick="simulateError()">❌ Simulate Error</button>
+                <button class="btn-secondary" onclick="toggleOrientationTest()">🔄 Test Orientation</button>
+            </div>
+
+            <div id="deviceInfoContainer"></div>
+        </div>
+
+        <!-- Manual Events -->
+        <div class="section">
+            <h2>Manual Event Tracking</h2>
+            <p>You can manually track custom events:</p>
+            
+            <div class="controls">
+                <button class="btn-primary" onclick="trackCustomEvent()">Track Custom Event</button>
+                <button class="btn-secondary" onclick="trackPurchase()">Track Purchase Event</button>
+                <button class="btn-secondary" onclick="sendEventsNow()">Send Events Now</button>
+            </div>
+
+            <div class="code-block">
+<span class="comment">// Track a custom event</span>
+<span class="function">window.Analytics.track</span>(<span class="string">'custom_event'</span>, {
+  eventName: <span class="string">'User downloaded report'</span>,
+  reportId: <span class="string">'report_123'</span>,
+  size: <span class="string">'5MB'</span>
+});
+
+<span class="comment">// Manually send events immediately</span>
+<span class="function">window.Analytics.send</span>();
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="section">
+            <h2>Tracking State</h2>
+            <div class="controls">
+                <button class="btn-secondary" onclick="showStats()">📊 Show Current State</button>
+                <button class="btn-secondary" onclick="clearLocalStorage()">🗑️ Clear All Data</button>
+            </div>
+            <div id="statsContainer"></div>
+        </div>
+
+        <!-- Server Endpoints -->
+        <div class="section">
+            <h2>Server Endpoints & Admin Panel</h2>
+            <p>The backend provides these endpoints (if server is running on localhost:3000):</p>
+            <div class="demo-content">
+                <ul>
+                    <li><strong>POST /track</strong> - Submit tracking event</li>
+                    <li><strong>GET /events</strong> - Retrieve logged events</li>
+                    <li><strong>GET /stats</strong> - View analytics statistics</li>
+                    <li><strong>GET /health</strong> - Health check endpoint</li>
+                </ul>
+            </div>
+            <div class="controls" style="margin-top: 15px;">
+                <a href="http://localhost:3000/admin-dashboard.html" target="_blank" class="btn-primary" style="text-decoration: none; display: inline-block;">📊 Open Admin Dashboard →</a>
+                <a href="http://localhost:3000/health" target="_blank" class="btn-secondary" style="text-decoration: none; display: inline-block;">🏥 Check Server Health →</a>
+            </div>
+        </div>
+
+        <!-- Cross-Domain Setup -->
+        <div class="section">
+            <h2>Cross-Domain Setup</h2>
+            <div class="warning">
+                ⚠️ <strong>Important:</strong> For cross-domain tracking to work, you need to:
+                <ol style="margin-top: 10px; margin-left: 20px;">
+                    <li>Host <code>tracker.js</code> on your central tracking domain (e.g., api.mydomain.com)</li>
+                    <li>Update <code>ALLOWED_DOMAINS</code> in your server's .env file</li>
+                    <li>Include the script on all your owned domains</li>
+                    <li>Users must grant consent on each domain separately (privacy requirement)</li>
+                </ol>
+            </div>
+
+            <h3 style="margin-top: 20px;">Example multi-domain setup:</h3>
+            <div class="code-block">
+<span class="comment"><!-- On domain1.com --></span>
+<span class="keyword">&lt;script&gt;</span>
+  <span class="function">window.analyticsConfig</span> <span class="keyword">=</span> {
+    <span class="string">trackingURL</span>: <span class="string">'https://api.mydomain.com/track'</span>
+  };
+<span class="keyword">&lt;/script&gt;</span>
+<span class="keyword">&lt;script</span> <span class="string">src</span>=<span class="string">"https://api.mydomain.com/tracker.js"</span><span class="keyword">&gt;&lt;/script&gt;</span>
+
+<span class="comment"><!-- On domain2.com --></span>
+<span class="keyword">&lt;script&gt;</span>
+  <span class="function">window.analyticsConfig</span> <span class="keyword">=</span> {
+    <span class="string">trackingURL</span>: <span class="string">'https://api.mydomain.com/track'</span>
+  };
+<span class="keyword">&lt;/script&gt;</span>
+<span class="keyword">&lt;script</span> <span class="string">src</span>=<span class="string">"https://api.mydomain.com/tracker.js"</span><span class="keyword">&gt;&lt;/script&gt;</span>
+            </div>
+        </div>
+
+        <!-- Security & Privacy -->
+        <div class="section">
+            <h2>Security & Privacy</h2>
+            <div class="demo-content">
+                <h3>✅ What this tracker does:</h3>
+                <ul>
+                    <li>Requires explicit user consent (localStorage key: <code>tracking_consent</code>)</li>
+                    <li>Uses first-party cookies for user identification (1-year expiry)</li>
+                    <li>Uses session storage for session IDs (30-minute timeout)</li>
+                    <li>Validates input on client and server side</li>
+                    <li>Sanitizes all user input to prevent XSS</li>
+                    <li>Supports IP anonymization (server-side option)</li>
+                    <li>Uses CORS to prevent unauthorized domains</li>
+                    <li>Respects SameSite cookie policies</li>
+                    <li>Non-blocking event sending (uses fetch + sendBeacon)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="section">
+            <h2>Troubleshooting</h2>
+            <ul style="margin-left: 20px;">
+                <li><strong>Events not sending?</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Check browser console for errors (enable debug mode)</li>
+                        <li>Confirm server is running on localhost:3000</li>
+                        <li>Verify ALLOWED_DOMAINS includes your domain</li>
+                        <li>Ensure user has granted consent</li>
+                    </ul>
+                </li>
+                <li><strong>CORS errors?</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Add your domain to ALLOWED_DOMAINS in .env</li>
+                        <li>Restart the server after changing .env</li>
+                    </ul>
+                </li>
+                <li><strong>Cookies not persisting?</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Check browser privacy settings</li>
+                        <li>Verify localStorage/sessionStorage are enabled</li>
+                        <li>Check third-party cookie restrictions</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Configuration -->
+    <script>
+        window.analyticsConfig = {
+            trackingURL: 'http://localhost:3000/track',
+            batchInterval: 5000,
+            enableDebug: true
+        };
+    </script>
+
+    <!-- Load tracker (would be from CDN in production) -->
+    <script src="tracker.js"></script>
+
+    <!-- Demo Functions -->
+    <script>
+        function enableTracking() {
+            window.Analytics.setConsent(true);
+            updateConsentStatus();
+        }
+
+        function disableTracking() {
+            window.Analytics.setConsent(false);
+            updateConsentStatus();
+        }
+
+        function updateConsentStatus() {
+            const status = document.getElementById('consentStatus');
+            const hasConsent = window.Analytics.getConsent();
+
+            if (hasConsent) {
+                status.textContent = '🟢 Tracking Enabled - Events are being tracked';
+                status.className = 'status active';
+            } else {
+                status.textContent = '🔴 Tracking Disabled - No User Consent';
+                status.className = 'status inactive';
+            }
+        }
+
+        function trackCustomEvent() {
+            window.Analytics.track('demo_custom_event', {
+                message: 'User clicked custom event button'
+            });
+            alert('✓ Custom event tracked! Check console for details.');
+        }
+
+        function trackPurchase() {
+            window.Analytics.track('purchase', {
+                productId: 'demo_product_123',
+                amount: 99.99,
+                currency: 'USD'
+            });
+            alert('✓ Purchase event tracked!');
+        }
+
+        function sendEventsNow() {
+            window.Analytics.send();
+            alert('✓ All queued events sent to server!');
+        }
+
+        function showStats() {
+            const state = window.Analytics.getState();
+            const stats = `
+📊 Current Tracking State:
+
+User ID: ${state.userId}
+Session ID: ${state.sessionId}
+Tracking Active: ${state.isTracking}
+Queued Events: ${state.eventQueue.length}
+Scroll Depth: ${state.scrollDepth}%
+Max Screen: ${state.screenResolution}
+Page Load Time: ${new Date(state.pageLoadTime).toLocaleString()}
+
+Consent: ${window.Analytics.getConsent() ? '✓ Given' : '✗ Not Given'}
+
+${state.eventQueue.length > 0 ? 'Pending Events:\n' + JSON.stringify(state.eventQueue, null, 2) : 'No pending events'}
+            `;
+
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="code-block" style="background: white; color: #333; border: 2px solid #667eea;">
+                    <pre>${stats}</pre>
+                </div>
+            `;
+        }
+
+        function clearLocalStorage() {
+            if (confirm('Clear all tracking data (IDs, consent)?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                document.cookie = 'analytics_userId=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                alert('✓ All data cleared. Reload page to see changes.');
+                location.reload();
+            }
+        }
+
+        // Initialize status on page load
+        updateConsentStatus();
+
+        // Try to load server stats when page loads
+        window.addEventListener('load', () => {
+            fetch('http://localhost:3000/stats')
+                .then(r => r.json())
+                .then(data => {
+                    console.log('📈 Server Analytics Stats:', data);
+                })
+                .catch(e => {
+                    console.log('⚠️ Server not reachable. Make sure backend is running on http://localhost:3000');
+                });
+        });
+
+        // New tracking test functions
+        function testTextCopy() {
+            const text = 'Try copying this text: "Custom Analytics Tracker" - your copy will be tracked!';
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('✓ Text copied! Copy event tracked. Check console.');
+        }
+
+        function showDeviceInfo() {
+            const info = {
+                language: navigator.language,
+                platform: navigator.platform,
+                userAgent: navigator.userAgent.substring(0, 100),
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                hardwareCores: navigator.hardwareConcurrency,
+                memory: navigator.deviceMemory + 'GB',
+                touchPoints: navigator.maxTouchPoints,
+                isDarkMode: window.matchMedia('(prefers-color-scheme: dark)').matches,
+                isOnline: navigator.onLine,
+                screenResolution: `${screen.width}x${screen.height}`,
+                viewport: `${window.innerWidth}x${window.innerHeight}`,
+            };
+
+            let html = `<div class="code-block" style="background: white; color: #333; border: 2px solid #667eea; margin-top: 15px;">
+                <strong>📱 Your Device Info:</strong><br><br>
+                ${Object.entries(info).map(([key, val]) => `<div><strong>${key}:</strong> ${val}</div>`).join('')}
+            </div>`;
+
+            document.getElementById('deviceInfoContainer').innerHTML = html;
+            console.log('Device Info:', info);
+        }
+
+        function simulateError() {
+            if (window.Analytics.getConsent()) {
+                try {
+                    // This will trigger the error event listener
+                    throw new Error('✓ Test error - this is intentional and will be tracked');
+                } catch (e) {
+                    console.log('JS Error tracked:', e.message);
+                }
+            } else {
+                alert('Please enable tracking consent first');
+            }
+        }
+
+        let orientationTesting = false;
+        function toggleOrientationTest() {
+            orientationTesting = !orientationTesting;
+            if (orientationTesting) {
+                alert('Orientation changes will now be tracked. Try rotating your device or resizing your browser window.');
+                console.log('📐 Orientation tracking test started');
+            } else {
+                console.log('📐 Orientation tracking test stopped');
+            }
+        }
+
+        // Listen for form submissions
+        document.getElementById('testForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('✓ Form submission tracked! Check console to see the event.');
+            console.log('Form submitted with data:', new FormData(e.target));
+        });
+
+        // Log all tracked events to console in real-time
+        const originalTrack = window.Analytics?.track;
+        if (originalTrack) {
+            window.Analytics.track = function(eventType, data) {
+                console.log(`📊 [${eventType}]`, data);
+                return originalTrack.call(this, eventType, data);
+            };
+        }
+    </script>
+</body>
+</html>
